@@ -1,6 +1,17 @@
 # Company.Portal
 
-Compilable slice from the design chat: Optimizely-style CMS + Angular contract + .NET BFF + invoices module.
+A signed-in customer opens the invoices page and sees their recent invoices. The Angular app asks the BFF for one JSON page. The BFF joins CMS copy (heading, introduction, help) with that customer's invoices and marks which ones are overdue.
+
+The copy is Swedish (**Mina fakturor**) unless `Accept-Language` starts with `en`, in which case the heading is **My invoices**. On startup the host seeds demo invoices for subject `user-1` when the store is empty. Development login signs that subject in.
+
+| Piece | Role |
+|---|---|
+| `frontend/` | Angular app. Renders the invoices page and calls the BFF |
+| `Company.Portal.Web` | BFF. Cookie session, `GET /api/me/invoices-page`, and the built UI from `wwwroot` |
+| `Company.Portal.Cms` | Page copy. `StaticInvoicesPageCopy` today; replace that loader with Optimizely in production |
+| `Company.Portal.Invoices` | Invoice store and overview. Overdue is decided here |
+
+Production login is the authorization-code flow (`Auth:Authority`, `Auth:ClientId`, `Auth:ClientSecret`). The BFF keeps the tokens in the server session. The browser stores the session cookie.
 
 ## Prerequisites
 
@@ -68,11 +79,9 @@ npm start
 
 Open the URL `ng serve` prints (default http://localhost:4200). That dev server proxies `/api` and `/bff` to port 5088.
 
-Development session: open http://localhost:4200/bff/login. The BFF sets an `__Host-bff` cookie for `user-1` unless that login request sends `X-User-Sub`. Production login is the authorization-code flow (`Auth:Authority`, `Auth:ClientId`, `Auth:ClientSecret`). The browser does not store tokens.
+Sign in at http://localhost:4200/bff/login. The BFF sets an `__Host-bff` cookie for `user-1` unless that login request sends `X-User-Sub`.
 
-`npm run build:wwwroot` copies a production build into `wwwroot`.
-
-CMS copy is static. Replace `StaticInvoicesPageCopy` with Optimizely in production.
+`npm run build:wwwroot` copies a production build into `wwwroot`. After that, http://localhost:5088 serves the Angular app and the API from the same host.
 
 ## Build and test
 
@@ -80,12 +89,12 @@ CMS copy is static. Replace `StaticInvoicesPageCopy` with Optimizely in producti
 dotnet test Company.Portal.sln
 ```
 
-## Docs packed from the chat
+## Documentation
 
 | File | Content |
 |---|---|
-| `docs/origin-requirements.md` | Job kravlista and inferred stack |
-| `docs/architecture.md` | Why not full onion; runtime map |
-| `docs/coding-standards.md` | Doomen + clean-code-dotnet |
-| `docs/angular-build.md` | `ng build` and CI copy into wwwroot |
-| `docs/frontend-code-standards.md` | Angular app conventions |
+| `docs/architecture.md` | How the Angular app, BFF, CMS, and invoices module run together |
+| `docs/angular-build.md` | Local `ng serve` and the production copy into `wwwroot` |
+| `docs/coding-standards.md` | C# conventions for this repo |
+| `docs/frontend-code-standards.md` | Angular conventions for this repo |
+| `docs/origin-requirements.md` | Capabilities the stack was chosen to cover |
