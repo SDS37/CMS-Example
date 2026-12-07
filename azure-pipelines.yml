@@ -98,7 +98,8 @@ stages:
                     logfile="$(Agent.TempDirectory)/web.log"
                     ASPNETCORE_ENVIRONMENT=Development \
                       ASPNETCORE_URLS="$(testSiteUrl)" \
-                      dotnet "$(Pipeline.Workspace)/web/Company.Portal.Web.dll" > "$logfile" 2>&1 &
+                      dotnet "$(Pipeline.Workspace)/web/Company.Portal.Web.dll" \
+                        --contentRoot "$(Pipeline.Workspace)/web" > "$logfile" 2>&1 &
                     pid=$!
                     cleanup() { kill "$pid" 2>/dev/null || true; }
                     trap cleanup EXIT

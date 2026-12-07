@@ -53,7 +53,7 @@ Runtime: ASP.NET serves the SPA from `wwwroot`. API calls stay same-origin (`/ap
 
 ## CI and CD
 
-`azure-pipelines.yml` is the Azure DevOps pipeline.
+`.github/workflows/portal.yml` is the pipeline GitHub runs. `azure-pipelines.yml` is the same pipeline for Azure DevOps.
 
 ```mermaid
 flowchart LR
@@ -63,4 +63,4 @@ flowchart LR
 
 CI runs on every push and pull request to `main`: `dotnet test`, `npm test`, `build:wwwroot`, then `dotnet publish`.
 
-CD runs on `main` after CI. It deploys that published build to the Azure DevOps environment `test` and starts it on the agent. Cypress opens `/bff/login` on that site, then the invoices page. It does not run against `ng serve`. The test host is Development, so login creates a server session for `user-1` before a real identity provider is configured.
+CD runs on `main` after CI. It starts that published build in the `test` environment and Cypress opens `/bff/login` on that site, then the invoices page. It does not run against `ng serve`. The test host is Development, so login creates a server session for `user-1` before a real identity provider is configured.
