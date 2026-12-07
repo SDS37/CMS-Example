@@ -18,7 +18,8 @@ WebApplication application = builder.Build();
 using (IServiceScope scope = application.Services.CreateScope())
 {
     InvoicesDbContext database = scope.ServiceProvider.GetRequiredService<InvoicesDbContext>();
-    await DemoInvoiceCatalog.Seed(database, CancellationToken.None);
+    TimeProvider clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+    await DemoInvoiceCatalog.Seed(database, clock, CancellationToken.None);
 }
 
 application.UseHttpsRedirection();
