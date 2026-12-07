@@ -10,7 +10,8 @@
       <li [class.overdue]="invoice.isOverdue">
         {{ invoice.amount | number: '1.2-2' }} {{ invoice.currency }}
         — due {{ invoice.dueDate }}
-        @if (invoice.isOverdue) { <span>Overdue</span> }
+        <span>{{ invoice.status }}</span>
+        @if (invoice.isOverdue) { <span> Overdue</span> }
       </li>
     }
   </ul>
