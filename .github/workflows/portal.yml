@@ -1,0 +1,120 @@
+# CI builds and tests. CD on main starts that build in the GitHub
+# environment "test", then Cypress opens that site. Cypress does not use ng serve.
+name: Portal
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Unit tests and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.x
+
+      - name: Test .NET
+        run: dotnet test Company.Portal.sln --configuration Release
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Test Angular
+        working-directory: frontend
+        run: npm test -- --watch=false
+
+      - name: Build the SPA into wwwroot
+        working-directory: frontend
+        run: npm run build:wwwroot
+
+      - name: Publish the web host
+        run: dotnet publish src/Company.Portal.Web/Company.Portal.Web.csproj --configuration Release --output web
+
+      - name: Publish web artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: web
+
+  test-site:
+    name: Cypress against the test site
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download web artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: web
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.x
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Cypress
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install the Cypress binary
+        working-directory: frontend
+        run: npx cypress install
+
+      - name: Run Cypress against the test site
+        working-directory: frontend
+        env:
+          CYPRESS_BASE_URL: http://127.0.0.1:5088
+        run: |
+          set -euo pipefail
+          logfile="${RUNNER_TEMP}/web.log"
+          ASPNETCORE_ENVIRONMENT=Development \
+            ASPNETCORE_URLS="http://127.0.0.1:5088" \
+            dotnet "${GITHUB_WORKSPACE}/web/Company.Portal.Web.dll" > "$logfile" 2>&1 &
+          pid=$!
+          cleanup() { kill "$pid" 2>/dev/null || true; }
+          trap cleanup EXIT
+          ready=0
+          for _ in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:5088/api/me/invoices-page" || true)
+            if [ "$code" = "401" ] || [ "$code" = "200" ]; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != 1 ]; then
+            echo "Test site did not start"
+            cat "$logfile"
+            exit 1
+          fi
+          npx cypress run --browser chrome
