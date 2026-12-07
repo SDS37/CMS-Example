@@ -1,0 +1,18 @@
+---
+description: Check current documentation for best practices before writing or changing code
+alwaysApply: true
+---
+
+# Check the docs first
+
+Before writing or changing code, read the current documentation for that API or convention and follow it.
+
+- Repo conventions live in `docs/coding-standards.md` and `docs/frontend-code-standards.md`. Fetch each external guide they name, one topic per query, before applying it. Those docs win on conflict.
+- For a library, framework, SDK, or CLI, use the current docs for the specific API. Prefer the documented type, method, and test double.
+- In production code, replace a numeric literal with a named constant unless its meaning is obvious and stable.
+
+```csharp
+private const int PaidDaysBeforeToday = 60;
+
+DateOnly paidDue = today.AddDays(-PaidDaysBeforeToday);
+```
