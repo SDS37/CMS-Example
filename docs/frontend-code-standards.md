@@ -4,7 +4,7 @@ Conventions for the Angular app in `frontend/`. C# rules live in [coding-standar
 
 **Authority (first match wins):**
 
-1. [angular.dev](https://angular.dev) and the [Angular Style Guide](https://angular.dev/style-guide)
+1. The Angular style guide on Context7. Library ID `/websites/angular_dev` is exact, so call `query-docs` directly. One query per rule you are about to cite. Pass `language` as `TypeScript`. Leave `version` unset; Context7 serves current angular.dev docs. The app version is `@angular/core` in `frontend/package.json`.
 2. **This file** — what this repo enforces
 3. The JSON contract of `GET /api/me/invoices-page` — share that shape, not C# types
 

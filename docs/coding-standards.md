@@ -1,25 +1,25 @@
 # Coding standards
 
-Sources:
+Fetch the external guides from Context7 before applying them. These library IDs are exact, so call `query-docs` directly. One query per rule you are about to cite. Pass `language` as `C#`.
 
-- https://csharpcodingguidelines.com/ (Aviva Solutions / Dennis Doomen, through C# 14)
-- https://github.com/thangchung/clean-code-dotnet (Clean Code adapted for .NET)
+| Guide | Library ID |
+|---|---|
+| C# Coding Guidelines (Dennis Doomen) | `/dennisdoomen/csharpguidelines` |
+| Clean Code .NET | `/thangchung/clean-code-dotnet` |
 
-## Combined bar
+Ask for the guideline that matches the construct under review. This file wins when it conflicts with either guide.
 
-- One purpose per type and method
+## This repo
+
 - Composition over inheritance except true is-a (Optimizely `PageData`)
-- KISS / YAGNI; DRY only inside a module
+- DRY only inside a module
 - Interfaces named by role
 - Primary constructors when they only capture dependencies
 - Records for DTOs and snapshots
 - Domain value types (`Money`, `CustomerSubject`, `InvoiceId`)
 - Inject `TimeProvider`
 - `IReadOnlyList<T>` for collections leaving a boundary
-- Encapsulate conditionals behind named methods
 - Same vocabulary for the same action (`Get`, `List`)
-- Fail fast on invariants; never `throw ex`
-- No magic numbers; named constants
 - US English identifiers
 
 ## Conflicts — locked choices
@@ -36,4 +36,4 @@ Sources:
 
 ## Tests
 
-xUnit. One concept per test. Arrange–Act–Assert. `InternalsVisibleTo` for domain types.
+xUnit. `InternalsVisibleTo` for domain types.
