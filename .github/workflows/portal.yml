@@ -99,7 +99,8 @@ jobs:
           logfile="${RUNNER_TEMP}/web.log"
           ASPNETCORE_ENVIRONMENT=Development \
             ASPNETCORE_URLS="http://127.0.0.1:5088" \
-            dotnet "${GITHUB_WORKSPACE}/web/Company.Portal.Web.dll" > "$logfile" 2>&1 &
+            dotnet "${GITHUB_WORKSPACE}/web/Company.Portal.Web.dll" \
+              --contentRoot "${GITHUB_WORKSPACE}/web" > "$logfile" 2>&1 &
           pid=$!
           cleanup() { kill "$pid" 2>/dev/null || true; }
           trap cleanup EXIT
