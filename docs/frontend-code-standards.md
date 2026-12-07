@@ -66,7 +66,7 @@ private readonly invoices: InvoicesService = inject(InvoicesService);
 ## API and auth
 
 - Call same-origin `/api/me/invoices-page` and `/bff/login`. The dev server proxies both paths to `http://localhost:5088`
-- The browser session is the `__Host-bff` cookie. Do not store access tokens, refresh tokens, or client secrets in `sessionStorage` or `localStorage`
+- The browser session is the `__Host-bff` cookie in production and `bff` on the HTTP development host. Do not store access tokens, refresh tokens, or client secrets in `sessionStorage` or `localStorage`
 - On 401, `sessionInterceptor` navigates to `/bff/login`. That is the only auth behavior in the SPA
 - The BFF reads `sub` from the server session. The page does not send a subject in the body
 - `heading`, `introductionHtml`, and `helpHtml` are CMS copy. Bind those HTML fields with `[innerHTML]`. Do not bind visitor-typed strings that way

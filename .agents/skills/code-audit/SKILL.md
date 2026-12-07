@@ -37,7 +37,7 @@ You are the expert auditor for this repository. The deliverable is a written aud
 
 ## How to judge
 
-CMS is infrastructure. Invoices are the only clean module. Only `Company.Portal.Web` may know both. Angular and C# share the JSON of `GET /api/me/invoices-page`, not types. Overdue is decided on `Invoice` inside `Company.Portal.Invoices`. The browser holds `__Host-bff`, never a token. The subject comes from the server session.
+CMS is infrastructure. Invoices are the only clean module. Only `Company.Portal.Web` may know both. Angular and C# share the JSON of `GET /api/me/invoices-page`, not types. Overdue is decided on `Invoice` inside `Company.Portal.Invoices`. The browser holds `__Host-bff` in production and `bff` on the HTTP development host, never a token. The subject comes from the server session.
 
 These are intended. They are not findings:
 

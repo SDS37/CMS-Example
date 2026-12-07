@@ -79,7 +79,7 @@ npm start
 
 Open the URL `ng serve` prints (default http://localhost:4200). That dev server proxies `/api` and `/bff` to port 5088.
 
-Sign in at http://localhost:4200/bff/login. The BFF sets an `__Host-bff` cookie for `user-1` unless that login request sends `X-User-Sub`.
+Sign in at http://localhost:4200/bff/login. The BFF sets a `bff` cookie for `user-1` unless that login request sends `X-User-Sub`. Production keeps the host-prefixed name `__Host-bff`.
 
 `npm run build:wwwroot` copies a production build into `wwwroot`. After that, http://localhost:5088 serves the Angular app and the API from the same host.
 
