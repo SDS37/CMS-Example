@@ -3,7 +3,9 @@ describe('Mina fakturor', () => {
     cy.visit('/bff/login?returnUrl=/');
 
     cy.contains('h1', 'My invoices');
-    cy.contains('Overdue');
+    cy.contains('li', 'Paid').should('not.have.class', 'overdue');
+    cy.contains('li.overdue', 'Open');
+    cy.contains('li.overdue', 'Overdue');
     cy.contains('SEK');
   });
 });
