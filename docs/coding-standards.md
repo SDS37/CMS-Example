@@ -33,6 +33,7 @@ Ask for the guideline that matches the construct under review. This file wins wh
 | Project layout | Feature assemblies |
 | `var` | Only when type is evident |
 | Braces | New line |
+| New types | `internal sealed` unless another assembly must use the type |
 
 ## Tests
 

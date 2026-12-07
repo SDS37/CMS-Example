@@ -14,7 +14,7 @@ internal static class BffAuthentication
         services.AddSingleton<ITicketStore, DistributedCacheTicketStore>();
         AuthenticationBuilder authentication = services
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-            .AddCookie(BffSessionCookie.Configure);
+            .AddCookie(options => BffSessionCookie.Configure(options, environment.IsDevelopment()));
 
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
             .Configure<ITicketStore>((options, store) => options.SessionStore = store);

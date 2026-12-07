@@ -84,7 +84,7 @@ Pipeline order: HTTPS redirect, cross-origin rejection, default files, static fi
 
 `GET /api/me/invoices-page`
 
-- Session: `__Host-bff` cookie. A missing session is 401, and the SPA navigates to `/bff/login`
+- Session: `__Host-bff` in production. Development on HTTP uses `bff`, because Safari drops a `__Host-` cookie on `http://localhost` and the SPA would sign in forever. A missing session is 401, and the SPA navigates to `/bff/login`
 - Development login signs in `user-1`, or the subject in `X-User-Sub` on that login request
 - Language: `Accept-Language` (`en` prefix → English, else Swedish)
 - 404 if CMS copy missing
@@ -143,7 +143,7 @@ sequenceDiagram
         Spa->>Bff: GET /bff/login
         alt Development
             Bff->>Cache: Store subject user-1
-            Bff-->>Spa: Set-Cookie __Host-bff and redirect /
+            Bff-->>Spa: Set-Cookie bff and redirect /
         else Production
             Bff->>Sts: Authorization code with client authentication and PKCE
             Sts-->>Bff: Identity token, access token, refresh token
@@ -156,7 +156,7 @@ sequenceDiagram
     Bff-->>Spa: 200 InvoicesPageResponse
 ```
 
-`__Host-bff` is `Secure`, `HttpOnly`, and `SameSite=Strict`, with `Path=/` and no `Domain`. Script cannot read it. A cross-site page cannot attach it. The cookie value is a session key. `DistributedCacheTicketStore` keeps the authentication ticket, including any tokens, in `IDistributedCache` and protects that payload with data protection. This repo uses the memory cache. A second instance needs Redis behind the same interface, and that cache must stay private because the ticket can hold tokens.
+`__Host-bff` is `Secure`, `HttpOnly`, and `SameSite=Strict`, with `Path=/` and no `Domain`. Development serves HTTP on localhost, so that cookie is named `bff` and takes `Secure` only when the request is HTTPS. Safari keeps that cookie; it discards `__Host-` on `http://localhost`, the SPA gets another 401, and the page reloads through `/bff/login`. Script cannot read either cookie. A cross-site page cannot attach it. The cookie value is a session key. `DistributedCacheTicketStore` keeps the authentication ticket, including any tokens, in `IDistributedCache` and protects that payload with data protection. This repo uses the memory cache. A second instance needs Redis behind the same interface, and that cache must stay private because the ticket can hold tokens.
 
 Development login does not call an identity provider. `GET /bff/login` stores `user-1`, or `X-User-Sub` when that header is present on the login request, and redirects to a local path. `POST /bff/logout` removes the server ticket.
 
@@ -235,7 +235,7 @@ flowchart LR
 | Page copy | `StaticInvoicesPageCopy` | Optimizely `ILoadInvoicesPageCopy` | Editors publish the texts. The cache still stores the DTO |
 | Invoice store | EF InMemory | Azure SQL via `ConnectionStrings:Invoices` | InMemory is the empty-connection default so the repo runs with no database |
 | Cache | Memory | Azure Cache for Redis | Memory cache is not shared across instances |
-| Auth | Development cookie login | Authorization code on the BFF | The BFF is the confidential client. The browser keeps `__Host-bff`, not tokens |
+| Auth | Development cookie login | Authorization code on the BFF | The BFF is the confidential client. The browser keeps `bff` in development and `__Host-bff` in production |
 | UI host | `ng serve` on 4200 | `wwwroot` inside the Web app | One App Service serves the built SPA and the API |
 
 CMS on its own App Service is optional. Front Door or Gateway is the edge. Key Vault holds secrets. App Insights is telemetry. Blob storage is for CMS media. None of those packages are referenced here, so the solution still builds offline.

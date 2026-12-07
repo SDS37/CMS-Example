@@ -4,6 +4,9 @@
     <AssemblyName>Company.Portal.Web</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Company.Portal.Web.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Company.Portal.Invoices/Company.Portal.Invoices.csproj" />
     <ProjectReference Include="../Company.Portal.Cms/Company.Portal.Cms.csproj" />
   </ItemGroup>

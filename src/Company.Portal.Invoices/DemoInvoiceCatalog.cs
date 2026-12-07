@@ -6,12 +6,28 @@ public static class DemoInvoiceCatalog
 {
     public const string DefaultSubject = "user-1";
 
-    public static async Task Seed(InvoicesDbContext database, CancellationToken cancellationToken)
+    private const int OverdueDaysBeforeToday = 1;
+    private const int OpenDaysAfterToday = 1;
+    private const int PaidDaysBeforeToday = 60;
+    private const int DaysFromDueUntilPaid = 1;
+
+    public static async Task Seed(
+        InvoicesDbContext database,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
     {
         if (await database.Invoices.AnyAsync(cancellationToken).ConfigureAwait(false))
         {
             return;
         }
+
+        DateOnly today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        DateOnly overdueDue = today.AddDays(-OverdueDaysBeforeToday);
+        DateOnly upcomingDue = today.AddDays(OpenDaysAfterToday);
+        DateOnly paidDue = today.AddDays(-PaidDaysBeforeToday);
+        DateTimeOffset paidAt = new DateTimeOffset(
+            paidDue.AddDays(DaysFromDueUntilPaid).ToDateTime(TimeOnly.MinValue),
+            TimeSpan.Zero);
 
         database.Invoices.AddRange(
             new InvoiceRecord
@@ -20,7 +36,7 @@ public static class DemoInvoiceCatalog
                 Subject = DefaultSubject,
                 Amount = 1250.50m,
                 Currency = Money.SwedishKrona,
-                DueDate = new DateOnly(2026, 1, 15),
+                DueDate = overdueDue,
                 Status = (int)InvoiceStatus.Open
             },
             new InvoiceRecord
@@ -29,7 +45,7 @@ public static class DemoInvoiceCatalog
                 Subject = DefaultSubject,
                 Amount = 430.00m,
                 Currency = Money.SwedishKrona,
-                DueDate = new DateOnly(2026, 10, 1),
+                DueDate = upcomingDue,
                 Status = (int)InvoiceStatus.Open
             },
             new InvoiceRecord
@@ -38,9 +54,9 @@ public static class DemoInvoiceCatalog
                 Subject = DefaultSubject,
                 Amount = 890.00m,
                 Currency = Money.SwedishKrona,
-                DueDate = new DateOnly(2025, 12, 1),
+                DueDate = paidDue,
                 Status = (int)InvoiceStatus.Paid,
-                PaidAt = new DateTimeOffset(2025, 12, 2, 0, 0, 0, TimeSpan.Zero)
+                PaidAt = paidAt
             });
 
         await database.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
