@@ -69,11 +69,11 @@ private readonly invoices: InvoicesService = inject(InvoicesService);
 - The browser session is the `__Host-bff` cookie in production and `bff` on the HTTP development host. Do not store access tokens, refresh tokens, or client secrets in `sessionStorage` or `localStorage`
 - On 401, `sessionInterceptor` navigates to `/bff/login`. That is the only auth behavior in the SPA
 - The BFF reads `sub` from the server session. The page does not send a subject in the body
-- `heading`, `introductionHtml`, `helpHtml`, `language`, `loadingText`, `errorText`, `dueLabel`, and `overdueLabel` are CMS copy. Bind `introductionHtml` and `helpHtml` with `[innerHTML]`. Bind the other copy fields as text. Do not bind visitor-typed strings with `[innerHTML]`
+- `heading`, `introductionHtml`, `helpHtml`, `language`, `loadingText`, `errorText`, `dueLabel`, `overdueLabel`, and `emptyText` are CMS copy. Bind `introductionHtml` and `helpHtml` with `[innerHTML]`. Bind the other copy fields as text. Do not bind visitor-typed strings with `[innerHTML]`
 
 ## Copy
 
-Identifiers are US English. Visitor-facing strings may be Swedish. Editor texts come from the page-copy API, not from a second copy of the same heading in the template. When that request fails and the response has no error text, the page shows the English or Swedish error sentence that matches the browser language.
+Identifiers are US English. Visitor-facing strings may be Swedish. Editor texts come from the page-copy API, not from a second copy of the same heading in the template. Before that response arrives, and when it fails without error text, the page shows the English or Swedish loading or error sentence that matches the browser language. A failure also shows a retry button with the matching label. The status sentence stays in one `role="status"` element so a screen reader hears the change.
 
 ## Tests
 

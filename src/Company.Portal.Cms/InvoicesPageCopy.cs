@@ -8,4 +8,5 @@ public sealed record InvoicesPageCopy(
     string LoadingText,
     string ErrorText,
     string DueLabel,
-    string OverdueLabel);
+    string OverdueLabel,
+    string EmptyText);

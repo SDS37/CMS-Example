@@ -1,6 +1,6 @@
 # Company.Portal
 
-A signed-in customer opens the invoices page and sees their recent invoices. The Angular app asks the BFF for one JSON page. The BFF joins CMS copy (heading, introduction, help, and the loading, error, due, and overdue labels) with that customer's invoices and marks which ones are overdue.
+A signed-in customer opens the invoices page and sees their recent invoices. The Angular app asks the BFF for one JSON page. The BFF joins CMS copy (heading, introduction, help, and the loading, error, due, overdue, and empty-list labels) with that customer's invoices and marks which ones are overdue.
 
 The copy is Swedish (**Mina fakturor**) unless `Accept-Language` starts with `en`, in which case the heading is **My invoices**. On startup the host seeds demo invoices for subject `user-1` when the store is empty. Development login signs that subject in.
 

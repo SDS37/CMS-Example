@@ -12,3 +12,11 @@
 li {
   margin: 0.4rem 0;
 }
+
+button {
+  margin-top: 0.8rem;
+}
+
+p[role='status'].settled {
+  margin: 0;
+}

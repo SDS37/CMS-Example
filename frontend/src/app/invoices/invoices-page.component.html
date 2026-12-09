@@ -1,19 +1,24 @@
-@if (view().status === 'loading') {
-  <p aria-busy="true">{{ view().page?.loadingText }}</p>
-} @else if (view().status === 'error') {
-  <p>{{ view().errorText }}</p>
-} @else {
+<p role="status" [class.settled]="view().statusText.length === 0" [attr.aria-busy]="view().status === 'loading' ? 'true' : null">
+  {{ view().statusText }}
+</p>
+@if (view().status === 'error') {
+  <button type="button" (click)="reloadPage()">{{ view().retryLabel }}</button>
+} @else if (view().status === 'ok') {
   <h1>{{ view().page?.heading }}</h1>
   <div [innerHTML]="view().page?.introductionHtml"></div>
-  <ul>
-    @for (invoice of view().page?.invoices ?? []; track invoice.id) {
-      <li [class.overdue]="invoice.isOverdue">
-        {{ invoice.amount | number: '1.2-2' }} {{ invoice.currency }}
-        — {{ view().page?.dueLabel }} {{ invoice.dueDate }}
-        <span>{{ invoice.status }}</span>
-        @if (invoice.isOverdue) { <span> {{ view().page?.overdueLabel }}</span> }
-      </li>
-    }
-  </ul>
+  @if ((view().page?.invoices.length ?? 0) === 0) {
+    <p>{{ view().page?.emptyText }}</p>
+  } @else {
+    <ul>
+      @for (invoice of view().page?.invoices ?? []; track invoice.id) {
+        <li [class.overdue]="invoice.isOverdue">
+          {{ invoice.amount | number: '1.2-2' }} {{ invoice.currency }}
+          — {{ view().page?.dueLabel }} {{ invoice.dueDate }}
+          <span>{{ invoice.status }}</span>
+          @if (invoice.isOverdue) { <span> {{ view().page?.overdueLabel }}</span> }
+        </li>
+      }
+    </ul>
+  }
   <aside [innerHTML]="view().page?.helpHtml"></aside>
 }
