@@ -1,12 +1,14 @@
-import { CommonModule, DOCUMENT } from '@angular/common';
+import { DOCUMENT, formatNumber } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterRenderEffect, Component, inject } from '@angular/core';
+import { afterRenderEffect, Component, inject, LOCALE_ID } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { InvoicesPage, UserInvoice } from './invoices.models';
 import { InvoicesService } from './invoices.service';
 
 const English = 'en';
 const Swedish = 'sv';
+const AmountDigits = '1.2-2';
 const EnglishLoadingText = 'Loading invoices…';
 const SwedishLoadingText = 'Laddar fakturor…';
 const EnglishErrorText = 'Could not load the page. Try again.';
@@ -17,12 +19,12 @@ const SwedishRetryLabel = 'Försök igen';
 @Component({
   standalone: true,
   selector: 'app-invoices-page',
-  imports: [CommonModule],
   templateUrl: './invoices-page.component.html',
   styleUrl: './invoices-page.component.css',
 })
 export class InvoicesPageComponent {
   private readonly document = inject(DOCUMENT);
+  private readonly locale = inject(LOCALE_ID);
   private readonly invoices = inject(InvoicesService);
   private readonly reloads = new Subject<void>();
 
@@ -33,7 +35,7 @@ export class InvoicesPageComponent {
         this.invoices.getPage().pipe(
           map((page) => ({
             status: 'ok' as const,
-            page,
+            page: this.prepare(page),
             errorText: undefined,
             retryLabel: undefined,
             language: page.language,
@@ -108,6 +110,16 @@ export class InvoicesPageComponent {
     };
   }
 
+  private prepare(page: InvoicesPage): PreparedPage {
+    return {
+      ...page,
+      invoices: page.invoices.map((invoice) => ({
+        ...invoice,
+        amountText: formatNumber(invoice.amount, this.locale, AmountDigits),
+      })),
+    };
+  }
+
   private browserLanguage(): string {
     const language = this.document.defaultView?.navigator.language ?? '';
     if (language.toLowerCase().startsWith(English)) {
@@ -116,6 +128,14 @@ export class InvoicesPageComponent {
 
     return Swedish;
   }
+}
+
+interface InvoiceRow extends UserInvoice {
+  amountText: string;
+}
+
+interface PreparedPage extends Omit<InvoicesPage, 'invoices'> {
+  invoices: InvoiceRow[];
 }
 
 function reportedError(error: unknown): { errorText: string; language: string; retryLabel?: string } | undefined {
