@@ -12,7 +12,7 @@
     <ul>
       @for (invoice of view().page?.invoices ?? []; track invoice.id) {
         <li [class.overdue]="invoice.isOverdue">
-          {{ invoice.amount | number: '1.2-2' }} {{ invoice.currency }}
+          {{ invoice.amountText }} {{ invoice.currency }}
           — {{ view().page?.dueLabel }} {{ invoice.dueDate }}
           <span>{{ invoice.status }}</span>
           @if (invoice.isOverdue) { <span> {{ view().page?.overdueLabel }}</span> }

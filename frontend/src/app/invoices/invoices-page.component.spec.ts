@@ -18,8 +18,10 @@ describe('InvoicesPageComponent', () => {
 
     expect(document.documentElement.lang).toBe('en');
     expect(document.title).toBe('My invoices');
+    expect(paid?.textContent).toContain('890.00');
     expect(paid?.textContent).toContain('due');
     expect(paid?.textContent).toContain('Paid');
+    expect(open?.textContent).toContain('1,250.50');
     expect(paid?.classList.contains('overdue')).toBe(false);
     expect(open?.textContent).toContain('Open');
     expect(open?.textContent).toContain('Overdue');
