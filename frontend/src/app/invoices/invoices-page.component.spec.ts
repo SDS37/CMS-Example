@@ -39,10 +39,21 @@ describe('InvoicesPageComponent', () => {
     expect(root.textContent).not.toContain('Overdue');
   });
 
+  it('shows amount, due date, status, and overdue on an overdue row', async () => {
+    const root = await render(page('en'));
+    const overdue = Array.from(root.querySelectorAll('li')).find((row) => row.classList.contains('overdue'));
+    const text = overdue?.textContent ?? '';
+
+    expect(text).toContain('1,250.50');
+    expect(text).toContain('2026-12-06');
+    expect(text).toContain('Open');
+    expect(text).toContain('Overdue');
+  });
+
   it('shows an error sentence when the page cannot be fetched', async () => {
     const root = await withBrowserLanguage('sv-SE', () => renderFailure(() => new Error('offline')));
 
-    expect(root.querySelector('[role="status"]')?.textContent).toContain('Kunde inte hämta sidan. Försök igen.');
+    expect(root.querySelector('p[role="status"]')?.textContent).toContain('Kunde inte hämta sidan. Försök igen.');
     expect(root.querySelector('button')?.textContent).toContain('Försök igen');
     expect(document.documentElement.lang).toBe('sv');
   });
