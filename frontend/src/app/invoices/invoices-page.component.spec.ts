@@ -1,5 +1,6 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { InvoicesPage } from './invoices.models';
 import { InvoicesPageComponent } from './invoices-page.component';
 import { InvoicesService } from './invoices.service';
@@ -34,6 +35,28 @@ describe('InvoicesPageComponent', () => {
     expect(open?.textContent).toContain('förfaller');
     expect(open?.textContent).toContain('Förfallen');
     expect(root.textContent).not.toContain('Overdue');
+  });
+
+  it('shows an error sentence when the page cannot be fetched', async () => {
+    const root = await withBrowserLanguage('sv-SE', () => renderFailure(() => new Error('offline')));
+
+    expect(root.querySelector('p')?.textContent).toContain('Kunde inte hämta sidan. Försök igen.');
+    expect(document.documentElement.lang).toBe('sv');
+  });
+
+  it('shows the error sentence from the response when the server sends one', async () => {
+    const root = await withBrowserLanguage('en-US', () =>
+      renderFailure(
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            error: { errorText: 'From the server', language: 'sv' },
+          })
+      )
+    );
+
+    expect(root.querySelector('p')?.textContent).toContain('From the server');
+    expect(document.documentElement.lang).toBe('sv');
   });
 });
 
@@ -84,6 +107,34 @@ async function render(page: InvoicesPage): Promise<HTMLElement> {
         useValue: { getPage: () => of(page) },
       },
     ],
+  }).compileComponents();
+
+  const fixture = TestBed.createComponent(InvoicesPageComponent);
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}
+
+async function withBrowserLanguage(language: string, run: () => Promise<HTMLElement>): Promise<HTMLElement> {
+  const descriptor = Object.getOwnPropertyDescriptor(Navigator.prototype, 'language');
+  Object.defineProperty(Navigator.prototype, 'language', {
+    configurable: true,
+    get: () => language,
+  });
+
+  try {
+    return await run();
+  } finally {
+    if (descriptor) {
+      Object.defineProperty(Navigator.prototype, 'language', descriptor);
+    }
+  }
+}
+
+async function renderFailure(fail: () => unknown): Promise<HTMLElement> {
+  TestBed.resetTestingModule();
+  await TestBed.configureTestingModule({
+    imports: [InvoicesPageComponent],
+    providers: [{ provide: InvoicesService, useValue: { getPage: () => throwError(fail) } }],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(InvoicesPageComponent);

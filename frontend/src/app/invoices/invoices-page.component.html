@@ -1,7 +1,7 @@
 @if (view().status === 'loading') {
   <p aria-busy="true">{{ view().page?.loadingText }}</p>
 } @else if (view().status === 'error') {
-  <p>{{ view().page?.errorText }}</p>
+  <p>{{ view().errorText }}</p>
 } @else {
   <h1>{{ view().page?.heading }}</h1>
   <div [innerHTML]="view().page?.introductionHtml"></div>

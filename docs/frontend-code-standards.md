@@ -73,7 +73,7 @@ private readonly invoices: InvoicesService = inject(InvoicesService);
 
 ## Copy
 
-Identifiers are US English. Visitor-facing strings may be Swedish. Editor texts come from the page-copy API, not from a second copy of the same heading in the template.
+Identifiers are US English. Visitor-facing strings may be Swedish. Editor texts come from the page-copy API, not from a second copy of the same heading in the template. When that request fails and the response has no error text, the page shows the English or Swedish error sentence that matches the browser language.
 
 ## Tests
 
