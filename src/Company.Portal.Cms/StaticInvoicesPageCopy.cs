@@ -14,7 +14,8 @@ internal sealed class StaticInvoicesPageCopy : ILoadInvoicesPageCopy
                 "Loading invoices…",
                 "Could not load the page. Try again.",
                 "due",
-                "Overdue"));
+                "Overdue",
+                "No invoices to show."));
         }
 
         return Task.FromResult<InvoicesPageCopy?>(new InvoicesPageCopy(
@@ -25,6 +26,7 @@ internal sealed class StaticInvoicesPageCopy : ILoadInvoicesPageCopy
             "Laddar fakturor…",
             "Kunde inte hämta sidan. Försök igen.",
             "förfaller",
-            "Förfallen"));
+            "Förfallen",
+            "Inga fakturor att visa."));
     }
 }

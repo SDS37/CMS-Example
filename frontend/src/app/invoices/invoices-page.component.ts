@@ -2,13 +2,15 @@ import { CommonModule, DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterRenderEffect, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of, startWith } from 'rxjs';
+import { catchError, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { InvoicesService } from './invoices.service';
 
 const English = 'en';
 const Swedish = 'sv';
 const EnglishErrorText = 'Could not load the page. Try again.';
 const SwedishErrorText = 'Kunde inte hämta sidan. Försök igen.';
+const EnglishRetryLabel = 'Try again';
+const SwedishRetryLabel = 'Försök igen';
 
 @Component({
   standalone: true,
@@ -20,32 +22,31 @@ const SwedishErrorText = 'Kunde inte hämta sidan. Försök igen.';
 export class InvoicesPageComponent {
   private readonly document = inject(DOCUMENT);
   private readonly invoices = inject(InvoicesService);
+  private readonly reloads = new Subject<void>();
 
   readonly view = toSignal(
-    this.invoices.getPage().pipe(
-      map((page) => ({
-        status: 'ok' as const,
-        page,
-        errorText: undefined,
-        language: page.language,
-      })),
-      catchError((error: unknown) => of(this.errorView(error))),
-      startWith({
-        status: 'loading' as const,
-        page: undefined,
-        errorText: undefined,
-        language: undefined,
-      })
+    this.reloads.pipe(
+      startWith(undefined),
+      switchMap(() =>
+        this.invoices.getPage().pipe(
+          map((page) => ({
+            status: 'ok' as const,
+            page,
+            errorText: undefined,
+            retryLabel: undefined,
+            language: page.language,
+          })),
+          catchError((error: unknown) => of(this.errorView(error))),
+          startWith(loadingView())
+        )
+      )
     ),
-    {
-      initialValue: {
-        status: 'loading' as const,
-        page: undefined,
-        errorText: undefined,
-        language: undefined,
-      },
-    }
+    { initialValue: loadingView() }
   );
+
+  protected reloadPage(): void {
+    this.reloads.next();
+  }
 
   constructor() {
     afterRenderEffect(() => {
@@ -65,18 +66,18 @@ export class InvoicesPageComponent {
     status: 'error';
     page: undefined;
     errorText: string;
+    retryLabel: string;
     language: string;
   } {
     const reported = reportedError(error);
-    if (reported) {
-      return { status: 'error', page: undefined, ...reported };
-    }
+    const language = reported?.language ?? this.browserLanguage();
+    const english = language.toLowerCase().startsWith(English);
 
-    const language = this.browserLanguage();
     return {
       status: 'error',
       page: undefined,
-      errorText: language === English ? EnglishErrorText : SwedishErrorText,
+      errorText: reported?.errorText ?? (english ? EnglishErrorText : SwedishErrorText),
+      retryLabel: reported?.retryLabel ?? (english ? EnglishRetryLabel : SwedishRetryLabel),
       language,
     };
   }
@@ -91,15 +92,35 @@ export class InvoicesPageComponent {
   }
 }
 
-function reportedError(error: unknown): { errorText: string; language: string } | undefined {
+function loadingView(): {
+  status: 'loading';
+  page: undefined;
+  errorText: undefined;
+  retryLabel: undefined;
+  language: undefined;
+} {
+  return {
+    status: 'loading',
+    page: undefined,
+    errorText: undefined,
+    retryLabel: undefined,
+    language: undefined,
+  };
+}
+
+function reportedError(error: unknown): { errorText: string; language: string; retryLabel?: string } | undefined {
   if (!(error instanceof HttpErrorResponse) || typeof error.error !== 'object' || error.error === null) {
     return undefined;
   }
 
-  const body = error.error as { errorText?: unknown; language?: unknown };
+  const body = error.error as { errorText?: unknown; language?: unknown; retryLabel?: unknown };
   if (typeof body.errorText !== 'string' || typeof body.language !== 'string' || body.language.length === 0) {
     return undefined;
   }
 
-  return { errorText: body.errorText, language: body.language };
+  return {
+    errorText: body.errorText,
+    language: body.language,
+    retryLabel: typeof body.retryLabel === 'string' ? body.retryLabel : undefined,
+  };
 }

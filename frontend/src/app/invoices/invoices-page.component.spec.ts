@@ -40,7 +40,9 @@ describe('InvoicesPageComponent', () => {
   it('shows an error sentence when the page cannot be fetched', async () => {
     const root = await withBrowserLanguage('sv-SE', () => renderFailure(() => new Error('offline')));
 
+    expect(root.querySelector('p')?.getAttribute('role')).toBe('status');
     expect(root.querySelector('p')?.textContent).toContain('Kunde inte hämta sidan. Försök igen.');
+    expect(root.querySelector('button')?.textContent).toContain('Försök igen');
     expect(document.documentElement.lang).toBe('sv');
   });
 
@@ -56,7 +58,47 @@ describe('InvoicesPageComponent', () => {
     );
 
     expect(root.querySelector('p')?.textContent).toContain('From the server');
+    expect(root.querySelector('button')?.textContent).toContain('Försök igen');
     expect(document.documentElement.lang).toBe('sv');
+  });
+
+  it('names an empty invoice list', async () => {
+    const empty = page('sv');
+    empty.invoices = [];
+    const root = await render(empty);
+
+    expect(root.querySelector('ul')).toBeNull();
+    expect(root.textContent).toContain('Inga fakturor att visa.');
+  });
+
+  it('loads the page again when retry is pressed', async () => {
+    let calls = 0;
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [InvoicesPageComponent],
+      providers: [
+        {
+          provide: InvoicesService,
+          useValue: {
+            getPage: () => {
+              calls += 1;
+              return calls === 1 ? throwError(() => new Error('offline')) : of(page('en'));
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(InvoicesPageComponent);
+    await fixture.whenStable();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button');
+    expect(button?.getAttribute('type')).toBe('button');
+    button?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(calls).toBe(2);
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('My invoices');
   });
 });
 
@@ -76,6 +118,7 @@ function page(language: 'en' | 'sv'): InvoicesPage {
     errorText: english ? 'Could not load the page. Try again.' : 'Kunde inte hämta sidan. Försök igen.',
     dueLabel: english ? 'due' : 'förfaller',
     overdueLabel: english ? 'Overdue' : 'Förfallen',
+    emptyText: english ? 'No invoices to show.' : 'Inga fakturor att visa.',
     invoices: [
       {
         id: 'paid',

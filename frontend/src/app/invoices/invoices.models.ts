@@ -16,5 +16,6 @@ export interface InvoicesPage {
   errorText: string;
   dueLabel: string;
   overdueLabel: string;
+  emptyText: string;
   invoices: UserInvoice[];
 }

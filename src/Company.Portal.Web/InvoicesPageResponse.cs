@@ -11,4 +11,5 @@ public sealed record InvoicesPageResponse(
     string ErrorText,
     string DueLabel,
     string OverdueLabel,
+    string EmptyText,
     IReadOnlyList<InvoiceOverviewItem> Invoices);

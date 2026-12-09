@@ -36,6 +36,7 @@ internal sealed class InvoicesPageComposer(
             copy.ErrorText,
             copy.DueLabel,
             copy.OverdueLabel,
+            copy.EmptyText,
             await invoicesTask.ConfigureAwait(false));
     }
 }
