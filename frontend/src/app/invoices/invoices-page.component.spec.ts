@@ -5,10 +5,54 @@ import { InvoicesPageComponent } from './invoices-page.component';
 import { InvoicesService } from './invoices.service';
 
 describe('InvoicesPageComponent', () => {
-  const page: InvoicesPage = {
-    heading: 'My invoices',
-    introductionHtml: '<p>Open and recently paid invoices.</p>',
-    helpHtml: '<p>Contact billing if an amount looks wrong.</p>',
+  afterEach(() => {
+    document.documentElement.lang = '';
+  });
+
+  it('shows the English page copy and sets the document language', async () => {
+    const root = await render(page('en'));
+    const rows = Array.from(root.querySelectorAll('li'));
+    const paid = rows.find((row) => row.textContent?.includes('Paid'));
+    const open = rows.find((row) => row.textContent?.includes('Open'));
+
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('My invoices');
+    expect(paid?.textContent).toContain('due');
+    expect(paid?.textContent).toContain('Paid');
+    expect(paid?.classList.contains('overdue')).toBe(false);
+    expect(open?.textContent).toContain('Open');
+    expect(open?.textContent).toContain('Overdue');
+    expect(open?.classList.contains('overdue')).toBe(true);
+  });
+
+  it('shows the Swedish page copy and sets the document language', async () => {
+    const root = await render(page('sv'));
+    const open = Array.from(root.querySelectorAll('li')).find((row) => row.classList.contains('overdue'));
+
+    expect(document.documentElement.lang).toBe('sv');
+    expect(document.title).toBe('Mina fakturor');
+    expect(open?.textContent).toContain('förfaller');
+    expect(open?.textContent).toContain('Förfallen');
+    expect(root.textContent).not.toContain('Overdue');
+  });
+});
+
+function page(language: 'en' | 'sv'): InvoicesPage {
+  const english = language === 'en';
+
+  return {
+    heading: english ? 'My invoices' : 'Mina fakturor',
+    introductionHtml: english
+      ? '<p>Open and recently paid invoices.</p>'
+      : '<p>Öppna och nyligen betalda fakturor.</p>',
+    helpHtml: english
+      ? '<p>Contact billing if an amount looks wrong.</p>'
+      : '<p>Kontakta ekonomi om ett belopp ser fel ut.</p>',
+    language,
+    loadingText: english ? 'Loading invoices…' : 'Laddar fakturor…',
+    errorText: english ? 'Could not load the page. Try again.' : 'Kunde inte hämta sidan. Försök igen.',
+    dueLabel: english ? 'due' : 'förfaller',
+    overdueLabel: english ? 'Overdue' : 'Förfallen',
     invoices: [
       {
         id: 'paid',
@@ -28,30 +72,21 @@ describe('InvoicesPageComponent', () => {
       },
     ],
   };
+}
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [InvoicesPageComponent],
-      providers: [
-        {
-          provide: InvoicesService,
-          useValue: { getPage: () => of(page) },
-        },
-      ],
-    }).compileComponents();
-  });
+async function render(page: InvoicesPage): Promise<HTMLElement> {
+  TestBed.resetTestingModule();
+  await TestBed.configureTestingModule({
+    imports: [InvoicesPageComponent],
+    providers: [
+      {
+        provide: InvoicesService,
+        useValue: { getPage: () => of(page) },
+      },
+    ],
+  }).compileComponents();
 
-  it('shows each invoice status next to the overdue label', async () => {
-    const fixture = TestBed.createComponent(InvoicesPageComponent);
-    await fixture.whenStable();
-    const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('li'));
-    const paid = rows.find((row) => row.textContent?.includes('Paid'));
-    const open = rows.find((row) => row.textContent?.includes('Open'));
-
-    expect(paid?.textContent).toContain('Paid');
-    expect(paid?.classList.contains('overdue')).toBe(false);
-    expect(open?.textContent).toContain('Open');
-    expect(open?.textContent).toContain('Overdue');
-    expect(open?.classList.contains('overdue')).toBe(true);
-  });
-});
+  const fixture = TestBed.createComponent(InvoicesPageComponent);
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}

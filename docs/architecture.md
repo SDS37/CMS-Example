@@ -124,7 +124,7 @@ The controller is thin on purpose. It reads `sub` (or the name identifier), pick
 
 `InvoicesPageComposer` starts both reads and waits with `Task.WhenAll`. Copy and invoices do not depend on each other. A missing copy is a missing page, so the composer returns null and drops the invoice list. An empty invoice list is still a page.
 
-`InvoicesPageResponse` is the JSON contract: `heading`, `introductionHtml`, `helpHtml`, and `invoices`. The Angular `InvoicesPage` interface repeats that shape. The two types are not shared, so the frontend build does not reference the .NET projects.
+`InvoicesPageResponse` is the JSON contract: `heading`, `introductionHtml`, `helpHtml`, `language`, `loadingText`, `errorText`, `dueLabel`, `overdueLabel`, and `invoices`. The Angular `InvoicesPage` interface repeats that shape. The two types are not shared, so the frontend build does not reference the .NET projects. The SPA sets `document.documentElement.lang` from `language` when that page arrives.
 
 ## Session
 

@@ -1,7 +1,7 @@
 @if (view().status === 'loading') {
-  <p>Laddar fakturor…</p>
+  <p aria-busy="true">{{ view().page?.loadingText }}</p>
 } @else if (view().status === 'error') {
-  <p>Kunde inte hämta sidan. Försök igen.</p>
+  <p>{{ view().page?.errorText }}</p>
 } @else {
   <h1>{{ view().page?.heading }}</h1>
   <div [innerHTML]="view().page?.introductionHtml"></div>
@@ -9,9 +9,9 @@
     @for (invoice of view().page?.invoices ?? []; track invoice.id) {
       <li [class.overdue]="invoice.isOverdue">
         {{ invoice.amount | number: '1.2-2' }} {{ invoice.currency }}
-        — due {{ invoice.dueDate }}
+        — {{ view().page?.dueLabel }} {{ invoice.dueDate }}
         <span>{{ invoice.status }}</span>
-        @if (invoice.isOverdue) { <span> Overdue</span> }
+        @if (invoice.isOverdue) { <span> {{ view().page?.overdueLabel }}</span> }
       </li>
     }
   </ul>

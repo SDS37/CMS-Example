@@ -11,5 +11,10 @@ export interface InvoicesPage {
   heading: string;
   introductionHtml: string;
   helpHtml: string;
+  language: string;
+  loadingText: string;
+  errorText: string;
+  dueLabel: string;
+  overdueLabel: string;
   invoices: UserInvoice[];
 }

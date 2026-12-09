@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
+import { afterRenderEffect, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith } from 'rxjs';
 import { InvoicesService } from './invoices.service';
@@ -12,6 +12,7 @@ import { InvoicesService } from './invoices.service';
   styleUrl: './invoices-page.component.css',
 })
 export class InvoicesPageComponent {
+  private readonly document = inject(DOCUMENT);
   private readonly invoices = inject(InvoicesService);
 
   readonly view = toSignal(
@@ -22,4 +23,16 @@ export class InvoicesPageComponent {
     ),
     { initialValue: { status: 'loading' as const, page: undefined } }
   );
+
+  constructor() {
+    afterRenderEffect(() => {
+      const page = this.view().page;
+      if (!page?.language) {
+        return;
+      }
+
+      this.document.documentElement.lang = page.language;
+      this.document.title = page.heading;
+    });
+  }
 }
