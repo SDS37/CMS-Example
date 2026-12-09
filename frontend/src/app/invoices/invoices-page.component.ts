@@ -7,6 +7,8 @@ import { InvoicesService } from './invoices.service';
 
 const English = 'en';
 const Swedish = 'sv';
+const EnglishLoadingText = 'Loading invoices…';
+const SwedishLoadingText = 'Laddar fakturor…';
 const EnglishErrorText = 'Could not load the page. Try again.';
 const SwedishErrorText = 'Kunde inte hämta sidan. Försök igen.';
 const EnglishRetryLabel = 'Try again';
@@ -35,13 +37,14 @@ export class InvoicesPageComponent {
             errorText: undefined,
             retryLabel: undefined,
             language: page.language,
+            statusText: '',
           })),
           catchError((error: unknown) => of(this.errorView(error))),
-          startWith(loadingView())
+          startWith(this.loadingView())
         )
       )
     ),
-    { initialValue: loadingView() }
+    { initialValue: this.loadingView() }
   );
 
   protected reloadPage(): void {
@@ -68,17 +71,40 @@ export class InvoicesPageComponent {
     errorText: string;
     retryLabel: string;
     language: string;
+    statusText: string;
   } {
     const reported = reportedError(error);
     const language = reported?.language ?? this.browserLanguage();
     const english = language.toLowerCase().startsWith(English);
+    const errorText = reported?.errorText ?? (english ? EnglishErrorText : SwedishErrorText);
 
     return {
       status: 'error',
       page: undefined,
-      errorText: reported?.errorText ?? (english ? EnglishErrorText : SwedishErrorText),
+      errorText,
       retryLabel: reported?.retryLabel ?? (english ? EnglishRetryLabel : SwedishRetryLabel),
       language,
+      statusText: errorText,
+    };
+  }
+
+  private loadingView(): {
+    status: 'loading';
+    page: undefined;
+    errorText: undefined;
+    retryLabel: undefined;
+    language: undefined;
+    statusText: string;
+  } {
+    const english = this.browserLanguage() === English;
+
+    return {
+      status: 'loading',
+      page: undefined,
+      errorText: undefined,
+      retryLabel: undefined,
+      language: undefined,
+      statusText: english ? EnglishLoadingText : SwedishLoadingText,
     };
   }
 
@@ -90,22 +116,6 @@ export class InvoicesPageComponent {
 
     return Swedish;
   }
-}
-
-function loadingView(): {
-  status: 'loading';
-  page: undefined;
-  errorText: undefined;
-  retryLabel: undefined;
-  language: undefined;
-} {
-  return {
-    status: 'loading',
-    page: undefined,
-    errorText: undefined,
-    retryLabel: undefined,
-    language: undefined,
-  };
 }
 
 function reportedError(error: unknown): { errorText: string; language: string; retryLabel?: string } | undefined {

@@ -1,9 +1,9 @@
-@if (view().status === 'loading') {
-  <p role="status" aria-busy="true">{{ view().page?.loadingText }}</p>
-} @else if (view().status === 'error') {
-  <p role="status">{{ view().errorText }}</p>
+<p role="status" [class.settled]="view().statusText.length === 0" [attr.aria-busy]="view().status === 'loading' ? 'true' : null">
+  {{ view().statusText }}
+</p>
+@if (view().status === 'error') {
   <button type="button" (click)="reloadPage()">{{ view().retryLabel }}</button>
-} @else {
+} @else if (view().status === 'ok') {
   <h1>{{ view().page?.heading }}</h1>
   <div [innerHTML]="view().page?.introductionHtml"></div>
   @if ((view().page?.invoices.length ?? 0) === 0) {

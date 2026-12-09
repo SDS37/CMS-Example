@@ -16,12 +16,11 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('does not choose a language while the request is in flight', async () => {
+  it('shows a loading sentence in the status region while the request is in flight', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('p')?.getAttribute('role')).toBe('status');
-    expect(compiled.querySelector('p')?.getAttribute('aria-busy')).toBe('true');
-    expect(compiled.querySelector('p')?.textContent?.trim()).toBe('');
+    const status = (fixture.nativeElement as HTMLElement).querySelector('[role="status"]');
+    expect(status?.getAttribute('aria-busy')).toBe('true');
+    expect(status?.textContent).toMatch(/Loading invoices|Laddar fakturor/);
   });
 });

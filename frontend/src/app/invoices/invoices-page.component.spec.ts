@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { InvoicesPage } from './invoices.models';
 import { InvoicesPageComponent } from './invoices-page.component';
 import { InvoicesService } from './invoices.service';
@@ -40,8 +40,7 @@ describe('InvoicesPageComponent', () => {
   it('shows an error sentence when the page cannot be fetched', async () => {
     const root = await withBrowserLanguage('sv-SE', () => renderFailure(() => new Error('offline')));
 
-    expect(root.querySelector('p')?.getAttribute('role')).toBe('status');
-    expect(root.querySelector('p')?.textContent).toContain('Kunde inte hämta sidan. Försök igen.');
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('Kunde inte hämta sidan. Försök igen.');
     expect(root.querySelector('button')?.textContent).toContain('Försök igen');
     expect(document.documentElement.lang).toBe('sv');
   });
@@ -57,9 +56,32 @@ describe('InvoicesPageComponent', () => {
       )
     );
 
-    expect(root.querySelector('p')?.textContent).toContain('From the server');
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('From the server');
     expect(root.querySelector('button')?.textContent).toContain('Försök igen');
     expect(document.documentElement.lang).toBe('sv');
+  });
+
+  it('keeps the same status region when loading becomes an error', async () => {
+    const request = new Subject<InvoicesPage>();
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [InvoicesPageComponent],
+      providers: [{ provide: InvoicesService, useValue: { getPage: () => request.asObservable() } }],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(InvoicesPageComponent);
+    await fixture.whenStable();
+    const status = (fixture.nativeElement as HTMLElement).querySelector('[role="status"]');
+    expect(status?.getAttribute('aria-busy')).toBe('true');
+    expect(status?.textContent).toMatch(/Loading invoices|Laddar fakturor/);
+
+    request.error(new Error('offline'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')).toBe(status);
+    expect(status?.textContent).toMatch(/Could not load the page|Kunde inte hämta sidan/);
+    expect(status?.getAttribute('aria-busy')).toBeNull();
   });
 
   it('names an empty invoice list', async () => {
