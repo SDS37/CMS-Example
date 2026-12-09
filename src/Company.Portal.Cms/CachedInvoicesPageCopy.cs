@@ -18,7 +18,7 @@ internal sealed class CachedInvoicesPageCopy(
         string cacheKey = CacheKeyPrefix + language;
         InvoicesPageCopy? cached = await ReadCache(cacheKey, cancellationToken).ConfigureAwait(false);
 
-        if (cached is not null)
+        if (IsPublished(cached))
         {
             return cached;
         }
@@ -57,5 +57,18 @@ internal sealed class CachedInvoicesPageCopy(
         };
 
         return cache.SetStringAsync(cacheKey, payload, options, cancellationToken);
+    }
+
+    private static bool IsPublished(InvoicesPageCopy? copy)
+    {
+        if (copy is null)
+        {
+            return false;
+        }
+
+        return copy.LoadingText is not null
+            && copy.ErrorText is not null
+            && copy.DueLabel is not null
+            && copy.OverdueLabel is not null;
     }
 }

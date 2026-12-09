@@ -4,4 +4,8 @@ public sealed record InvoicesPageCopy(
     string Heading,
     string IntroductionHtml,
     string HelpHtml,
-    string Language);
+    string Language,
+    string LoadingText,
+    string ErrorText,
+    string DueLabel,
+    string OverdueLabel);
