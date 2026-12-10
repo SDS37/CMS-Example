@@ -1,6 +1,6 @@
 # SonarQube Cloud analysis. The scanner needs the full git history, the
-# build must sit between begin and end, and the Angular coverage report
-# must exist before end.
+# build must sit between begin and end, and both coverage reports must
+# exist before end.
 name: SonarQube
 
 on:
@@ -76,6 +76,7 @@ jobs:
       - name: Build and analyze
         run: |
           set -euo pipefail
-          ./.sonar/scanner/dotnet-sonarscanner begin /k:"SDS37_CMS-Example" /o:"sds37" /d:sonar.token="${{ secrets.SONAR_TOKEN }}" /d:sonar.javascript.lcov.reportPaths="frontend/coverage/portal/lcov.info"
+          ./.sonar/scanner/dotnet-sonarscanner begin /k:"SDS37_CMS-Example" /o:"sds37" /d:sonar.token="${{ secrets.SONAR_TOKEN }}" /d:sonar.javascript.lcov.reportPaths="frontend/coverage/portal/lcov.info" /d:sonar.cs.opencover.reportsPaths="coverage/**/coverage.opencover.xml"
           dotnet build Company.Portal.sln --configuration Release
+          dotnet test Company.Portal.sln --configuration Release --no-build --collect:"XPlat Code Coverage" --results-directory coverage -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
           ./.sonar/scanner/dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"

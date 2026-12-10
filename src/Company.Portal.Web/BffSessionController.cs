@@ -16,15 +16,13 @@ public sealed class BffSessionController(IHostEnvironment environment) : Control
 
     [HttpGet("login")]
     [AllowAnonymous]
-    public async Task<IActionResult> Login([FromQuery] string? returnUrl)
+    public async Task<IActionResult> Login()
     {
-        string target = LocalReturnPath.Normalize(returnUrl);
-
         if (!environment.IsDevelopment())
         {
-            var properties = new AuthenticationProperties
+            AuthenticationProperties properties = new()
             {
-                RedirectUri = target
+                RedirectUri = LocalReturnPath.Home
             };
 
             return Challenge(properties, OpenIdConnectDefaults.AuthenticationScheme);
@@ -44,11 +42,6 @@ public sealed class BffSessionController(IHostEnvironment environment) : Control
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
-
-        if (returnUrl is not null && LocalReturnPath.Allowed.Contains(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
 
         return Redirect(LocalReturnPath.Home);
     }

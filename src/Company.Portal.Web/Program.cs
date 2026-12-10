@@ -31,3 +31,7 @@ application.UseAuthorization();
 application.MapControllers();
 application.MapFallbackToFile("index.html");
 application.Run();
+
+public partial class Program
+{
+}
