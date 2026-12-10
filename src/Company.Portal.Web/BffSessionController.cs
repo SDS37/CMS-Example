@@ -45,7 +45,12 @@ public sealed class BffSessionController(IHostEnvironment environment) : Control
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity));
 
-        return Redirect(target);
+        if (returnUrl is not null && LocalReturnPath.Allowed.Contains(returnUrl))
+        {
+            return Redirect(returnUrl);
+        }
+
+        return Redirect(LocalReturnPath.Home);
     }
 
     [HttpPost("logout")]

@@ -2,21 +2,19 @@ namespace Company.Portal.Web;
 
 internal static class LocalReturnPath
 {
+    public const string Home = "/";
+
+    internal static readonly string[] Allowed = [Home];
+
     public static string Normalize(string? returnUrl)
     {
-        if (string.IsNullOrWhiteSpace(returnUrl))
+        int index = Array.IndexOf(Allowed, returnUrl);
+
+        if (index < 0)
         {
-            return "/";
+            return Home;
         }
 
-        if (!returnUrl.StartsWith('/')
-            || returnUrl.StartsWith("//", StringComparison.Ordinal)
-            || returnUrl.Contains('\\')
-            || returnUrl.Contains("://", StringComparison.Ordinal))
-        {
-            return "/";
-        }
-
-        return returnUrl;
+        return Allowed[index];
     }
 }
