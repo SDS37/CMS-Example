@@ -74,6 +74,16 @@ describe('InvoicesPageComponent', () => {
     expect(document.documentElement.lang).toBe('sv');
   });
 
+  it('uses the browser language when the error body has no sentence', async () => {
+    const root = await withBrowserLanguage('en-US', () =>
+      renderFailure(() => new HttpErrorResponse({ status: 500, error: {} }))
+    );
+
+    expect(root.querySelector('p[role="status"]')?.textContent).toContain('Could not load the page. Try again.');
+    expect(root.querySelector('button')?.textContent).toContain('Try again');
+    expect(document.documentElement.lang).toBe('en');
+  });
+
   it('keeps the same status region when loading becomes an error', async () => {
     const request = new Subject<InvoicesPage>();
     TestBed.resetTestingModule();
