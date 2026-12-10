@@ -38,7 +38,7 @@ stages:
             inputs:
               versionSpec: $(nodeVersion)
 
-          - script: npm ci
+          - script: npm ci --ignore-scripts
             displayName: Install frontend dependencies
             workingDirectory: frontend
 
@@ -85,11 +85,11 @@ stages:
                   inputs:
                     versionSpec: $(nodeVersion)
 
-                - script: npm ci
+                - script: npm ci --ignore-scripts
                   displayName: Install Cypress
                   workingDirectory: frontend
 
-                - script: npx cypress install
+                - script: ./node_modules/.bin/cypress install
                   displayName: Install the Cypress binary
                   workingDirectory: frontend
 
@@ -118,7 +118,7 @@ stages:
                       exit 1
                     fi
                     cd frontend
-                    npx cypress run --browser chrome
+                    ./node_modules/.bin/cypress run --browser chrome
                   displayName: Run Cypress against the test site
                   env:
                     CYPRESS_BASE_URL: $(testSiteUrl)
