@@ -1,5 +1,7 @@
-# CI builds and tests. CD on main starts that build in the GitHub
-# environment "test", then Cypress opens that site. Cypress does not use ng serve.
+# GitHub Actions host for the portal pipeline. The commands live in
+# scripts/portal-ci.sh and scripts/cypress-site.sh. Azure Pipelines calls
+# those same scripts. CD on main starts the published build in the
+# environment "test". Cypress does not use ng serve.
 name: Portal
 
 on:
@@ -23,9 +25,6 @@ jobs:
         with:
           dotnet-version: 10.x
 
-      - name: Test .NET
-        run: dotnet test Company.Portal.sln --configuration Release
-
       - name: Install Node
         uses: actions/setup-node@v7
         with:
@@ -33,20 +32,10 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install frontend dependencies
-        working-directory: frontend
-        run: npm ci --ignore-scripts
-
-      - name: Test Angular
-        working-directory: frontend
-        run: npm test -- --watch=false
-
-      - name: Build the SPA into wwwroot
-        working-directory: frontend
-        run: npm run build:wwwroot
-
-      - name: Publish the web host
-        run: dotnet publish src/Company.Portal.Web/Company.Portal.Web.csproj --configuration Release --output web
+      - name: Test and publish
+        env:
+          PUBLISH_DIR: ${{ github.workspace }}/web
+        run: bash scripts/portal-ci.sh
 
       - name: Publish web artifact
         uses: actions/upload-artifact@v7
@@ -82,40 +71,9 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install Cypress
-        working-directory: frontend
-        run: npm ci --ignore-scripts
-
-      - name: Install the Cypress binary
-        working-directory: frontend
-        run: ./node_modules/.bin/cypress install
-
-      - name: Run Cypress against the test site
-        working-directory: frontend
+      - name: Cypress against the test site
         env:
-          CYPRESS_BASE_URL: http://127.0.0.1:5088
-        run: |
-          set -euo pipefail
-          logfile="${RUNNER_TEMP}/web.log"
-          ASPNETCORE_ENVIRONMENT=Development \
-            ASPNETCORE_URLS="http://127.0.0.1:5088" \
-            dotnet "${GITHUB_WORKSPACE}/web/Company.Portal.Web.dll" \
-              --contentRoot "${GITHUB_WORKSPACE}/web" > "$logfile" 2>&1 &
-          pid=$!
-          cleanup() { kill "$pid" 2>/dev/null || true; }
-          trap cleanup EXIT
-          ready=0
-          for _ in $(seq 1 40); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:5088/api/me/invoices-page" || true)
-            if [ "$code" = "401" ] || [ "$code" = "200" ]; then
-              ready=1
-              break
-            fi
-            sleep 2
-          done
-          if [ "$ready" != 1 ]; then
-            echo "Test site did not start"
-            cat "$logfile"
-            exit 1
-          fi
-          ./node_modules/.bin/cypress run --browser chrome
+          SITE_URL: http://127.0.0.1:5088
+          CONTENT_ROOT: ${{ github.workspace }}/web
+          LOG_FILE: ${{ runner.temp }}/web.log
+        run: bash scripts/cypress-site.sh

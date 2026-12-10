@@ -53,7 +53,7 @@ Runtime: ASP.NET serves the SPA from `wwwroot`. API calls stay same-origin (`/ap
 
 ## CI and CD
 
-`.github/workflows/portal.yml` is the pipeline GitHub runs. `azure-pipelines.yml` is the same pipeline for Azure DevOps.
+`.github/workflows/portal.yml` is the pipeline GitHub runs. `azure-pipelines.yml` is the Azure DevOps host for that same pipeline. Both call `scripts/portal-ci.sh` and `scripts/cypress-site.sh`, so the commands are written once.
 
 ```mermaid
 flowchart LR
