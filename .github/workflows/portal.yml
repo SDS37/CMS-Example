@@ -35,7 +35,7 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Test Angular
         working-directory: frontend
@@ -84,11 +84,11 @@ jobs:
 
       - name: Install Cypress
         working-directory: frontend
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Install the Cypress binary
         working-directory: frontend
-        run: npx cypress install
+        run: ./node_modules/.bin/cypress install
 
       - name: Run Cypress against the test site
         working-directory: frontend
@@ -118,4 +118,4 @@ jobs:
             cat "$logfile"
             exit 1
           fi
-          npx cypress run --browser chrome
+          ./node_modules/.bin/cypress run --browser chrome
