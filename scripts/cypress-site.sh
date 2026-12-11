@@ -26,13 +26,13 @@ trap cleanup EXIT
 ready=0
 for _ in $(seq 1 "$ready_attempts"); do
   code=$(curl -s -o /dev/null -w '%{http_code}' "$site_url/api/me/invoices-page" || true)
-  if [ "$code" = "401" ] || [ "$code" = "200" ]; then
+  if [[ "$code" = "401" || "$code" = "200" ]]; then
     ready=1
     break
   fi
   sleep "$pause_seconds"
 done
-if [ "$ready" != 1 ]; then
+if [[ "$ready" != 1 ]]; then
   echo "Test site did not start"
   cat "$log_file"
   exit 1
