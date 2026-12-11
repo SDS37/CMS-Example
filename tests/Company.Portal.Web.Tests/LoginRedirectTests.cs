@@ -70,6 +70,39 @@ public sealed class LoginRedirectTests(WebApplicationFactory<Program> factory)
         Assert.Equal(LocalReturnPath.Home, challenge.Properties?.RedirectUri);
     }
 
+    [Theory]
+    [InlineData("sv", "Öppen", "Betald")]
+    [InlineData("en-US", "Open", "Paid")]
+    public async Task Page_UsesStatusLabelsForTheLanguage(
+        string acceptLanguage,
+        string openLabel,
+        string paidLabel)
+    {
+        using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        using HttpResponseMessage login = await client.GetAsync("/bff/login");
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+
+        using HttpRequestMessage request = new(HttpMethod.Get, "/api/me/invoices-page");
+        request.Headers.AcceptLanguage.ParseAdd(acceptLanguage);
+
+        using HttpResponseMessage response = await client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using JsonDocument body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        List<string> statuses = [];
+        foreach (JsonElement invoice in body.RootElement.GetProperty("invoices").EnumerateArray())
+        {
+            statuses.Add(invoice.GetProperty("status").GetString() ?? string.Empty);
+        }
+
+        Assert.Contains(openLabel, statuses);
+        Assert.Contains(paidLabel, statuses);
+    }
+
     private sealed class ProductionHost : IHostEnvironment
     {
         public string EnvironmentName { get; set; } = Environments.Production;

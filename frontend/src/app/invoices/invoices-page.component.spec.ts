@@ -34,6 +34,9 @@ describe('InvoicesPageComponent', () => {
 
     expect(document.documentElement.lang).toBe('sv');
     expect(document.title).toBe('Mina fakturor');
+    expect(open?.textContent?.replaceAll('\u00a0', ' ')).toContain('1 250,50');
+    expect(open?.textContent).toContain('Öppen');
+    expect(open?.textContent).not.toContain('1,250.50');
     expect(open?.textContent).toContain('förfaller');
     expect(open?.textContent).toContain('Förfallen');
     expect(root.textContent).not.toContain('Overdue');
@@ -170,7 +173,7 @@ function page(language: 'en' | 'sv'): InvoicesPage {
         amount: 890,
         currency: 'SEK',
         dueDate: '2026-10-08',
-        status: 'Paid',
+        status: english ? 'Paid' : 'Betald',
         isOverdue: false,
       },
       {
@@ -178,7 +181,7 @@ function page(language: 'en' | 'sv'): InvoicesPage {
         amount: 1250.5,
         currency: 'SEK',
         dueDate: '2026-12-06',
-        status: 'Open',
+        status: english ? 'Open' : 'Öppen',
         isOverdue: true,
       },
     ],

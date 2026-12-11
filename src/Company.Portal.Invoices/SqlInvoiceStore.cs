@@ -2,15 +2,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Company.Portal.Invoices;
 
-internal sealed class SqlInvoiceStore(InvoicesDbContext database, TimeProvider clock) : IRetrieveInvoices
+internal sealed class SqlInvoiceStore(InvoicesDbContext database) : IRetrieveInvoices
 {
-    private static readonly TimeSpan Retention = TimeSpan.FromDays(365);
+    private const int RetentionDays = 365;
 
     public async Task<IReadOnlyList<Invoice>> ListRecent(
         CustomerSubject subject,
+        DateOnly today,
         CancellationToken cancellationToken)
     {
-        DateOnly cutoff = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime.Subtract(Retention));
+        DateOnly cutoff = today.AddDays(-RetentionDays);
 
         List<InvoiceRecord> rows = await database.Invoices
             .AsNoTracking()

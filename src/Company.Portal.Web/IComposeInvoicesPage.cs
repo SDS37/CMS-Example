@@ -1,6 +1,6 @@
 namespace Company.Portal.Web;
 
-public interface IComposeInvoicesPage
+internal interface IComposeInvoicesPage
 {
     Task<InvoicesPageResponse?> Get(string oidcSubject, string language, CancellationToken cancellationToken);
 }

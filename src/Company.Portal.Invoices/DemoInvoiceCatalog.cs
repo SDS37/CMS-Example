@@ -21,7 +21,7 @@ public static class DemoInvoiceCatalog
             return;
         }
 
-        DateOnly today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        DateOnly today = InvoiceCalendar.Today(clock);
         DateOnly overdueDue = today.AddDays(-OverdueDaysBeforeToday);
         DateOnly upcomingDue = today.AddDays(OpenDaysAfterToday);
         DateOnly paidDue = today.AddDays(-PaidDaysBeforeToday);

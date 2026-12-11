@@ -70,6 +70,9 @@ internal sealed class CachedInvoicesPageCopy(
             && copy.ErrorText is not null
             && copy.DueLabel is not null
             && copy.OverdueLabel is not null
-            && copy.EmptyText is not null;
+            && copy.EmptyText is not null
+            && copy.OpenLabel is not null
+            && copy.PaidLabel is not null
+            && copy.WrittenOffLabel is not null;
     }
 }

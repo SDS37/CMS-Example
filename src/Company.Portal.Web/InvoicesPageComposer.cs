@@ -5,18 +5,15 @@ namespace Company.Portal.Web;
 
 internal sealed class InvoicesPageComposer(
     IProvideInvoicesPageCopy pageCopy,
-    ICompileInvoiceOverview invoices,
-    TimeProvider clock) : IComposeInvoicesPage
+    ICompileInvoiceOverview invoices) : IComposeInvoicesPage
 {
     public async Task<InvoicesPageResponse?> Get(
         string oidcSubject,
         string language,
         CancellationToken cancellationToken)
     {
-        DateOnly today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-
         Task<InvoicesPageCopy?> copyTask = pageCopy.Get(language, cancellationToken);
-        Task<IReadOnlyList<InvoiceOverviewItem>> invoicesTask = invoices.Get(oidcSubject, today, cancellationToken);
+        Task<IReadOnlyList<InvoiceOverviewItem>> invoicesTask = invoices.Get(oidcSubject, cancellationToken);
 
         await Task.WhenAll(copyTask, invoicesTask).ConfigureAwait(false);
 
@@ -26,6 +23,10 @@ internal sealed class InvoicesPageComposer(
         {
             return null;
         }
+
+        IReadOnlyList<InvoiceOverviewItem> labeled = WithStatusLabels(
+            await invoicesTask.ConfigureAwait(false),
+            copy);
 
         return new InvoicesPageResponse(
             copy.Heading,
@@ -37,6 +38,33 @@ internal sealed class InvoicesPageComposer(
             copy.DueLabel,
             copy.OverdueLabel,
             copy.EmptyText,
-            await invoicesTask.ConfigureAwait(false));
+            labeled);
+    }
+
+    private static IReadOnlyList<InvoiceOverviewItem> WithStatusLabels(
+        IReadOnlyList<InvoiceOverviewItem> invoices,
+        InvoicesPageCopy copy)
+    {
+        return [.. invoices.Select(invoice => invoice with { Status = LabelFor(invoice.Status, copy) })];
+    }
+
+    private static string LabelFor(string status, InvoicesPageCopy copy)
+    {
+        if (status == InvoiceStatusNames.Open)
+        {
+            return copy.OpenLabel;
+        }
+
+        if (status == InvoiceStatusNames.Paid)
+        {
+            return copy.PaidLabel;
+        }
+
+        if (status == InvoiceStatusNames.WrittenOff)
+        {
+            return copy.WrittenOffLabel;
+        }
+
+        return status;
     }
 }
