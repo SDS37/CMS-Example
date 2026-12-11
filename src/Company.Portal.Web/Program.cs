@@ -30,7 +30,7 @@ application.UseAuthentication();
 application.UseAuthorization();
 application.MapControllers();
 application.MapFallbackToFile("index.html");
-application.Run();
+await application.RunAsync();
 
 public partial class Program
 {
