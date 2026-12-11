@@ -16,7 +16,7 @@ public sealed class BffSessionController(IHostEnvironment environment) : Control
 
     [HttpGet("login")]
     [AllowAnonymous]
-    public async Task<IActionResult> Login()
+    public async Task<IActionResult> Login([FromHeader(Name = UserHeader)] string? subject)
     {
         if (!environment.IsDevelopment())
         {
@@ -28,15 +28,12 @@ public sealed class BffSessionController(IHostEnvironment environment) : Control
             return Challenge(properties, OpenIdConnectDefaults.AuthenticationScheme);
         }
 
-        string subject = Request.Headers[UserHeader].ToString();
-
-        if (string.IsNullOrWhiteSpace(subject))
-        {
-            subject = DemoInvoiceCatalog.DefaultSubject;
-        }
+        string signedInSubject = string.IsNullOrWhiteSpace(subject)
+            ? DemoInvoiceCatalog.DefaultSubject
+            : subject;
 
         var identity = new ClaimsIdentity(
-            [new Claim("sub", subject), new Claim(ClaimTypes.NameIdentifier, subject)],
+            [new Claim("sub", signedInSubject), new Claim(ClaimTypes.NameIdentifier, signedInSubject)],
             CookieAuthenticationDefaults.AuthenticationScheme);
 
         await HttpContext.SignInAsync(

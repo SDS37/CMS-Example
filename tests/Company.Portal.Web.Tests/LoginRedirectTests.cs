@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -35,6 +36,27 @@ public sealed class LoginRedirectTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task DevelopmentLogin_UsesTheSubjectHeader()
+    {
+        using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        using HttpRequestMessage login = new(HttpMethod.Get, "/bff/login");
+        login.Headers.TryAddWithoutValidation(BffSessionController.UserHeader, "other-user");
+
+        using HttpResponseMessage loginResponse = await client.SendAsync(login);
+        Assert.Equal(HttpStatusCode.Redirect, loginResponse.StatusCode);
+
+        using HttpResponseMessage page = await client.GetAsync("/api/me/invoices-page");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+
+        using JsonDocument body = JsonDocument.Parse(await page.Content.ReadAsStringAsync());
+        Assert.Equal(0, body.RootElement.GetProperty("invoices").GetArrayLength());
+    }
+
+    [Fact]
     public async Task ProductionLogin_ChallengesWithTheHomePage()
     {
         BffSessionController controller = new(new ProductionHost())
@@ -42,7 +64,7 @@ public sealed class LoginRedirectTests(WebApplicationFactory<Program> factory)
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
         };
 
-        IActionResult result = await controller.Login();
+        IActionResult result = await controller.Login(subject: null);
 
         ChallengeResult challenge = Assert.IsType<ChallengeResult>(result);
         Assert.Equal(LocalReturnPath.Home, challenge.Properties?.RedirectUri);
