@@ -2,7 +2,7 @@ using Company.Portal.Invoices;
 
 namespace Company.Portal.Web;
 
-public sealed record InvoicesPageResponse(
+internal sealed record InvoicesPageResponse(
     string Heading,
     string IntroductionHtml,
     string HelpHtml,

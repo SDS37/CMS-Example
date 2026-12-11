@@ -1,13 +1,17 @@
-import { DOCUMENT, formatNumber } from '@angular/common';
+import { DOCUMENT, formatNumber, registerLocaleData } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterRenderEffect, Component, inject, LOCALE_ID } from '@angular/core';
+import localeSwedish from '@angular/common/locales/sv';
+import { afterRenderEffect, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { InvoicesPage, UserInvoice } from './invoices.models';
 import { InvoicesService } from './invoices.service';
 
+registerLocaleData(localeSwedish);
+
 const English = 'en';
 const Swedish = 'sv';
+const EnglishLocale = 'en-US';
 const AmountDigits = '1.2-2';
 const EnglishLoadingText = 'Loading invoices…';
 const SwedishLoadingText = 'Laddar fakturor…';
@@ -24,11 +28,10 @@ const SwedishRetryLabel = 'Försök igen';
 })
 export class InvoicesPageComponent {
   private readonly document = inject(DOCUMENT);
-  private readonly locale = inject(LOCALE_ID);
   private readonly invoices = inject(InvoicesService);
   private readonly reloads = new Subject<void>();
 
-  readonly view = toSignal(
+  protected readonly view = toSignal(
     this.reloads.pipe(
       startWith(undefined),
       switchMap(() =>
@@ -115,9 +118,17 @@ export class InvoicesPageComponent {
       ...page,
       invoices: page.invoices.map((invoice) => ({
         ...invoice,
-        amountText: formatNumber(invoice.amount, this.locale, AmountDigits),
+        amountText: formatNumber(invoice.amount, this.amountLocale(page.language), AmountDigits),
       })),
     };
+  }
+
+  private amountLocale(language: string): string {
+    if (language === Swedish) {
+      return Swedish;
+    }
+
+    return EnglishLocale;
   }
 
   private browserLanguage(): string {

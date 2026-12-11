@@ -1,15 +1,15 @@
 namespace Company.Portal.Invoices;
 
-internal sealed class CompileInvoiceOverview(IRetrieveInvoices invoices) : ICompileInvoiceOverview
+internal sealed class CompileInvoiceOverview(IRetrieveInvoices invoices, TimeProvider clock) : ICompileInvoiceOverview
 {
     public async Task<IReadOnlyList<InvoiceOverviewItem>> Get(
         string oidcSubject,
-        DateOnly today,
         CancellationToken cancellationToken)
     {
+        DateOnly today = InvoiceCalendar.Today(clock);
         var subject = new CustomerSubject(oidcSubject);
         IReadOnlyList<Invoice> invoicesForSubject =
-            await invoices.ListRecent(subject, cancellationToken).ConfigureAwait(false);
+            await invoices.ListRecent(subject, today, cancellationToken).ConfigureAwait(false);
 
         return
         [

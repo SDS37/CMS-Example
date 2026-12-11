@@ -9,4 +9,7 @@ public sealed record InvoicesPageCopy(
     string ErrorText,
     string DueLabel,
     string OverdueLabel,
-    string EmptyText);
+    string EmptyText,
+    string OpenLabel,
+    string PaidLabel,
+    string WrittenOffLabel);

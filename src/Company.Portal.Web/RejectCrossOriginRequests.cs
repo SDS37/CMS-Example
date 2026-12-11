@@ -2,6 +2,9 @@ namespace Company.Portal.Web;
 
 internal sealed class RejectCrossOriginRequests(RequestDelegate next)
 {
+    private const int HttpPort = 80;
+    private const int HttpsPort = 443;
+
     public Task Invoke(HttpContext context)
     {
         if (IsSessionBound(context.Request.Path) && IsCrossOrigin(context.Request))
@@ -37,7 +40,36 @@ internal sealed class RejectCrossOriginRequests(RequestDelegate next)
             return true;
         }
 
-        return !string.Equals(originUri.Host, request.Host.Host, StringComparison.OrdinalIgnoreCase)
-            || !string.Equals(originUri.Scheme, request.Scheme, StringComparison.OrdinalIgnoreCase);
+        return !SameOrigin(originUri, request);
+    }
+
+    private static bool SameOrigin(Uri origin, HttpRequest request)
+    {
+        if (!string.Equals(origin.Scheme, request.Scheme, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (!string.Equals(origin.Host, request.Host.Host, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return origin.Port == PortOf(request);
+    }
+
+    private static int PortOf(HttpRequest request)
+    {
+        if (request.Host.Port is int port)
+        {
+            return port;
+        }
+
+        if (string.Equals(request.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+        {
+            return HttpsPort;
+        }
+
+        return HttpPort;
     }
 }

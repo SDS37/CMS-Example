@@ -7,7 +7,7 @@ namespace Company.Portal.Web;
 [ApiController]
 [Authorize]
 [Route("api/me/invoices-page")]
-public sealed class InvoicesPageController(IComposeInvoicesPage composer) : ControllerBase
+public sealed class InvoicesPageController(IServiceProvider services) : ControllerBase
 {
     private const string SubjectClaim = "sub";
     private const string EnglishPrefix = "en";
@@ -18,8 +18,9 @@ public sealed class InvoicesPageController(IComposeInvoicesPage composer) : Cont
     [ProducesResponseType(typeof(InvoicesPageResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<InvoicesPageResponse>> Get(CancellationToken cancellationToken)
+    public async Task<IActionResult> Get(CancellationToken cancellationToken)
     {
+        IComposeInvoicesPage composer = services.GetRequiredService<IComposeInvoicesPage>();
         string? subject = User.FindFirstValue(SubjectClaim) ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (string.IsNullOrWhiteSpace(subject))
