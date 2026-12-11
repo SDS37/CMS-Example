@@ -31,7 +31,3 @@ application.UseAuthorization();
 application.MapControllers();
 application.MapFallbackToFile("index.html");
 await application.RunAsync();
-
-public partial class Program
-{
-}
